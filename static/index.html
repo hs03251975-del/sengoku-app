@@ -549,36 +549,89 @@ label {
 
 
 <h3>家族関係</h3>
-<div id="familyTree"></div>
 
 <div class="form-grid">
 
+  <!-- 実父 -->
   <div class="autocomplete-container">
-    <label for="father_name">父</label>
-    <input id="father_name" autocomplete="off">
-    <div id="father_suggest" class="autocomplete-box"></div>
+    <label for="father_name">実父</label>
+
+    <input
+      id="father_name"
+      autocomplete="off">
+
+    <div
+      id="father_suggest"
+      class="autocomplete-box">
+    </div>
   </div>
 
+  <!-- 実母 -->
   <div class="autocomplete-container">
-    <label for="mother_name">母</label>
-    <input id="mother_name" autocomplete="off">
-    <div id="mother_suggest" class="autocomplete-box"></div>
+    <label for="mother_name">実母</label>
+
+    <input
+      id="mother_name"
+      autocomplete="off">
+
+    <div
+      id="mother_suggest"
+      class="autocomplete-box">
+    </div>
   </div>
 
+  <!-- 養父 -->
+  <div class="autocomplete-container">
+    <label for="adoptive_father_name">養父</label>
+
+    <input
+      id="adoptive_father_name"
+      autocomplete="off">
+
+    <div
+      id="adoptive_father_suggest"
+      class="autocomplete-box">
+    </div>
+  </div>
+
+  <!-- 養母 -->
+  <div class="autocomplete-container">
+    <label for="adoptive_mother_name">養母</label>
+
+    <input
+      id="adoptive_mother_name"
+      autocomplete="off">
+
+    <div
+      id="adoptive_mother_suggest"
+      class="autocomplete-box">
+    </div>
+  </div>
+
+  <!-- 配偶者 -->
   <div class="autocomplete-container">
     <label for="spouse_name">配偶者</label>
-    <input id="spouse_name" autocomplete="off">
-    <div id="spouse_suggest" class="autocomplete-box"></div>
+
+    <input
+      id="spouse_name"
+      autocomplete="off">
+
+    <div
+      id="spouse_suggest"
+      class="autocomplete-box">
+    </div>
   </div>
 
-
+  <!-- 子供 -->
   <div>
     <label>子供</label>
+
     <div class="info-box">
       <div id="childrenList">-</div>
     </div>
   </div>
 
+  <!-- 兄弟姉妹 -->
   <div>
     <label>兄弟姉妹</label>
 
@@ -588,8 +641,7 @@ label {
 
     <label
       for="sibling_order"
-      style="font-size:12px;color:#666;"
-    >
+      style="font-size:12px;color:#666;">
       出生順位
     </label>
 
@@ -597,8 +649,7 @@ label {
       id="sibling_order"
       type="number"
       min="1"
-      style="width:80px;"
-    >
+      style="width:80px;">
   </div>
 
 </div>
