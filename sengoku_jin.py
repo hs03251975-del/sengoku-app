@@ -125,10 +125,10 @@ class Person(BaseModel):
     history: Optional[str] = None
     description: Optional[str] = None
     source: List[str] = Field(default_factory=list)
-    adoptive_father_id: Optional[int] = None
+    father_id: Optional[int] = None
     mother_id: Optional[int] = None
     adoptive_father_id: Optional[int] = None
-    mother_id: Optional[int] = None
+    adoptive_mother_id: Optional[int] = None
     spouse_id: Optional[int] = None
     lord_id: Optional[int] = None
     sibling_order: Optional[int] = None
@@ -283,8 +283,8 @@ def create_person(person: Person = Body(...)):
             "memo10": person.memo10,
             "father_id": person.father_id,
             "mother_id": person.mother_id,
-            "adoptive_father_id": person.father_id,
-            "adoptive_mother_id": person.mother_id,
+            "adoptive_father_id": person.adoptive_father_id,
+            "adoptive_mother_id": person.adoptive_mother_id,
             "spouse_id": person.spouse_id,
             "lord_id": person.lord_id,
             "sibling_order": person.sibling_order,
