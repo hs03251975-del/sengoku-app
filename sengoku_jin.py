@@ -125,7 +125,9 @@ class Person(BaseModel):
     history: Optional[str] = None
     description: Optional[str] = None
     source: List[str] = Field(default_factory=list)
-    father_id: Optional[int] = None
+    adoptive_father_id: Optional[int] = None
+    mother_id: Optional[int] = None
+    adoptive_father_id: Optional[int] = None
     mother_id: Optional[int] = None
     spouse_id: Optional[int] = None
     lord_id: Optional[int] = None
@@ -171,6 +173,10 @@ def normalize_person(person: Person):
         person.father_id = None
     if person.mother_id == "":
         person.mother_id = None
+    if person.adoptive_father_id == "":
+        person.adoptive_father_id = None
+    if person.adoptive_mother_id == "":
+        person.adoptive_mother_id = None
     if hasattr(person, "history") and person.history == "":
         person.history = None
 
@@ -240,14 +246,16 @@ def create_person(person: Person = Body(...)):
             territory, history, description, source,
             memo1, memo2, memo3, memo4, memo5,
             memo6, memo7, memo8, memo9, memo10,
-            father_id, mother_id, spouse_id, lord_id, sibling_order, siblings
+            father_id, mother_id, adoptive_father_id, adoptive_mother_id, 
+            spouse_id, lord_id, sibling_order, siblings
         ) VALUES (
             %(name)s, %(yomi)s, %(birth)s, %(death)s,
             %(origin)s, %(category)s, %(affiliation)s, %(castle_id)s, %(castle)s,
             %(territory)s, %(history)s, %(description)s, %(source)s,
             %(memo1)s, %(memo2)s, %(memo3)s, %(memo4)s, %(memo5)s,
             %(memo6)s, %(memo7)s, %(memo8)s, %(memo9)s, %(memo10)s,
-            %(father_id)s, %(mother_id)s, %(spouse_id)s, %(lord_id)s, %(sibling_order)s, %(siblings)s
+            %(father_id)s, %(mother_id)s, %(adoptive_father_id)s, %(adoptive_mother_id)s, 
+            %(spouse_id)s, %(lord_id)s, %(sibling_order)s, %(siblings)s
         )
         """, {
             "name": person.name,
@@ -275,6 +283,8 @@ def create_person(person: Person = Body(...)):
             "memo10": person.memo10,
             "father_id": person.father_id,
             "mother_id": person.mother_id,
+            "adoptive_father_id": person.father_id,
+            "adoptive_mother_id": person.mother_id,
             "spouse_id": person.spouse_id,
             "lord_id": person.lord_id,
             "sibling_order": person.sibling_order,
@@ -324,7 +334,8 @@ def update_person(person_id: int, person: Person = Body(...)):
             territory=%s, history=%s, description=%s, source=%s,
             memo1=%s, memo2=%s, memo3=%s, memo4=%s, memo5=%s, memo6=%s, 
             memo7=%s, memo8=%s, memo9=%s, memo10=%s,
-            father_id=%s, mother_id=%s, spouse_id=%s, lord_id=%s, sibling_order=%s, siblings=%s
+            father_id=%s, mother_id=%s, adoptive_father_id=%s, adoptive_mother_id=%s, 
+            spouse_id=%s, lord_id=%s, sibling_order=%s, siblings=%s
         WHERE id=%s
     """, (
         person.name, person.yomi, person.birth, person.death,
@@ -334,7 +345,7 @@ def update_person(person_id: int, person: Person = Body(...)):
         person.memo1, person.memo2, person.memo3, person.memo4, person.memo5, person.memo6, 
         person.memo7, person.memo8, person.memo9, person.memo10,
 
-        person.father_id, person.mother_id, person.spouse_id, person.lord_id, person.sibling_order, person.siblings,
+        person.father_id, person.mother_id, person.adoptive_father_id, person.adoptive_mother_id, person.spouse_id, person.lord_id, person.sibling_order, person.siblings,
         person_id
     ))
 
@@ -586,6 +597,8 @@ async def import_json(file: UploadFile = File(...)):
                 source,
                 father_id,
                 mother_id,
+                adoptive_father_id,
+                adoptive_mother_id,
                 spouse_id,
                 lord_id,
                 sibling_order,
@@ -617,6 +630,8 @@ async def import_json(file: UploadFile = File(...)):
                 %(source)s,
                 %(father_id)s,
                 %(mother_id)s,
+                %(adoptive_father_id)s,
+                %(adoptive_mother_id)s,
                 %(spouse_id)s,
                 %(lord_id)s,
                 %(sibling_order)s,
