@@ -1064,9 +1064,6 @@ Promise.all([
   loadAllCastles()
 ]).then(() => {
 
-  document.getElementById("memoSection")
-    .style.display = "none";
-
   setupAutocomplete(
     "father_name",
     "father_suggest"
@@ -1078,6 +1075,16 @@ Promise.all([
   );
 
   setupAutocomplete(
+    "adoptive_father_name",
+    "adoptive_father_suggest"
+  );
+
+  setupAutocomplete(
+    "adoptive_mother_name",
+    "adoptive_mother_suggest"
+  );
+
+  setupAutocomplete(
     "spouse_name",
     "spouse_suggest"
   );
@@ -1086,7 +1093,6 @@ Promise.all([
     "lord_name",
     "lord_suggest"
   );
-
   setupCastleAutocomplete();
 
   showRecentEdit();
