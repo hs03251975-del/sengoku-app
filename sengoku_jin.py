@@ -380,6 +380,23 @@ def update_person(person_id: int, person: Person = Body(...)):
             a.get("alias_type")
         ))
 
+        # 複数養父の既存登録を削除
+    cur.execute("""
+        DELETE FROM person_adoptive_parents
+        WHERE person_id = %s
+        AND parent_type = '養父'
+    """, (person_id,))
+
+    # 複数養父を再登録
+    for father_id in set(person.adoptive_fathers):
+        cur.execute("""
+            INSERT INTO person_adoptive_parents
+                (person_id, parent_id, parent_type)
+            VALUES (%s, %s, '養父')
+            ON CONFLICT (person_id, parent_id, parent_type)
+            DO NOTHING
+        """, (person_id, father_id))
+    
     conn.commit()
     conn.close()
     return {"status": "ok"}
