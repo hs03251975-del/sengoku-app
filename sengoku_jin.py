@@ -231,6 +231,41 @@ def get_person(person_id: int):
 
     return d
 
+# -----------------------------
+# 複数養父取得API
+# -----------------------------
+@app.get("/person/{person_id}/adoptive_fathers")
+def get_adoptive_fathers(person_id: int):
+
+    conn = get_db()
+
+    try:
+        cur = conn.cursor(
+            cursor_factory=psycopg2.extras.RealDictCursor
+        )
+
+        cur.execute("""
+            SELECT
+                p.id,
+                p.name
+            FROM person_adoptive_parents ap
+
+            JOIN persons p
+              ON p.id = ap.parent_id
+
+            WHERE ap.person_id = %s
+              AND ap.parent_type = '養父'
+
+            ORDER BY ap.id
+        """, (person_id,))
+
+        rows = cur.fetchall()
+
+        return [dict(row) for row in rows]
+
+    finally:
+        conn.close()
+
 
 @app.post("/person")
 def create_person(person: Person = Body(...)):
