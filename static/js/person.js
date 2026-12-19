@@ -851,6 +851,9 @@ async function savePerson() {
     
     aliases: aliasData
 
+    // 複数の養父
+    adoptive_fathers: adoptiveFathers.map(p => p.id)
+
   };
 
   if (!data.name) {
