@@ -97,15 +97,10 @@ def root(request: Request):
 # -----------------------------
 def get_db():
     return psycopg2.connect(
-        host=os.environ["DB_HOST"],
-        port=int(os.getenv("DB_PORT", "6543")),
-        database=os.environ["DB_NAME"],
-        user=os.environ["DB_USER"],
-        password=os.environ["DB_PASSWORD"],
+        os.environ["DATABASE_URL"],
         sslmode="require",
         connect_timeout=10
     )
-
 
 # -----------------------------
 # Pydantic モデル（index.html に完全対応）
