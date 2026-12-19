@@ -97,14 +97,14 @@ def root(request: Request):
 # -----------------------------
 def get_db():
     return psycopg2.connect(
-        host="aws-1-ap-northeast-1.pooler.supabase.com",
-        port=6543,
-        database="postgres",
-        user="postgres.aypqupjunrzamrodcaan",
-        password="xUFWRwobHcWiu7It",
-        sslmode="require"
+        host=os.environ["DB_HOST"],
+        port=int(os.getenv("DB_PORT", "6543")),
+        database=os.environ["DB_NAME"],
+        user=os.environ["DB_USER"],
+        password=os.environ["DB_PASSWORD"],
+        sslmode="require",
+        connect_timeout=10
     )
-
 
 
 # -----------------------------
