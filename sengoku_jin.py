@@ -128,6 +128,7 @@ class Person(BaseModel):
     father_id: Optional[int] = None
     mother_id: Optional[int] = None
     adoptive_father_id: Optional[int] = None
+    adoptive_fathers: List[int] = Field(default_factory=list)
     adoptive_mother_id: Optional[int] = None
     spouse_id: Optional[int] = None
     lord_id: Optional[int] = None
@@ -309,6 +310,15 @@ def create_person(person: Person = Body(...)):
                 a.get("alias_name"),
                 a.get("alias_type")
             ))
+
+        for father_id in set(person.adoptive_fathers):
+            cur.execute("""
+                INSERT INTO person_adoptive_parents
+                    (person_id, parent_id, parent_type)
+                VALUES (%s, %s, '養父')
+                ON CONFLICT (person_id, parent_id, parent_type)
+                DO NOTHING
+            """, (person_id, father_id))
 
         conn.commit()
         conn.close()
