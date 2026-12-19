@@ -648,6 +648,21 @@ async function editPerson(id) {
 
   renderAliasList();
 
+  // -----------------------------
+  // 複数養父の読み込み
+  // -----------------------------
+  const adoptiveRes =
+    await fetch(`/person/${id}/adoptive_fathers`);
+
+  if (!adoptiveRes.ok) {
+    alert("養父一覧の取得に失敗しました");
+    return;
+  }
+
+  adoptiveFathers = await adoptiveRes.json();
+
+  renderAdoptiveFathers();
+
   localStorage.setItem(
     "recentEdit",
     JSON.stringify({
