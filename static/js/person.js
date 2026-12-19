@@ -864,7 +864,7 @@ async function savePerson() {
     memo9: document.getElementById("memo9").value,
     memo10: document.getElementById("memo10").value,
     
-    aliases: aliasData
+    aliases: aliasData,
 
     // 複数の養父
     adoptive_fathers: adoptiveFathers.map(p => p.id)
