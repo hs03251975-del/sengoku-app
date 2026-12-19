@@ -647,129 +647,275 @@ def export_json():
 @app.post("/import_json")
 async def import_json(file: UploadFile = File(...)):
 
-    content = await file.read()
+    try:
+        content = await file.read()
 
-    data = json.loads(
-        content.decode("utf-8")
-    )
+        data = json.loads(
+            content.decode("utf-8-sig")
+        )
+
+    except (UnicodeError, json.JSONDecodeError):
+        raise HTTPException(
+            status_code=400,
+            detail="JSONファイルの形式が正しくありません"
+        )
+
+    if not isinstance(data, list):
+        raise HTTPException(
+            status_code=400,
+            detail="JSONは人物データの配列にしてください"
+        )
 
     conn = get_db()
 
-    cur = conn.cursor(
-        cursor_factory=psycopg2.extras.RealDictCursor
-    )
+    try:
+        cur = conn.cursor(
+            cursor_factory=psycopg2.extras.RealDictCursor
+        )
 
-    for person in data:
+        # 復元対象の項目
+        columns = [
+            "name",
+            "yomi",
+            "birth",
+            "death",
+            "origin",
+            "category",
+            "affiliation",
+            "castle_id",
+            "castle",
+            "territory",
+            "history",
+            "description",
+            "source",
+            "father_id",
+            "mother_id",
+            "adoptive_father_id",
+            "adoptive_mother_id",
+            "spouse_id",
+            "lord_id",
+            "sibling_order",
+            "siblings",
+            "memo1",
+            "memo2",
+            "memo3",
+            "memo4",
+            "memo5",
+            "memo6",
+            "memo7",
+            "memo8",
+            "memo9",
+            "memo10"
+        ]
 
-        cur.execute("""
-            INSERT INTO persons (
-                id,
-                name,
-                yomi,
-                birth,
-                death,
-                origin,
-                category,
-                affiliation,
-                castle_id,
-                castle,
-                territory,
-                history,
-                description,
-                source,
-                father_id,
-                mother_id,
-                adoptive_father_id,
-                adoptive_mother_id,
-                spouse_id,
-                lord_id,
-                sibling_order,
-                siblings,
-                memo1,
-                memo2,
-                memo3,
-                memo4,
-                memo5,
-                memo6,
-                memo7,
-                memo8,
-                memo9,
-                memo10
-            )
-            VALUES (
-                %(id)s,
-                %(name)s,
-                %(yomi)s,
-                %(birth)s,
-                %(death)s,
-                %(origin)s,
-                %(category)s,
-                %(affiliation)s,
-                %(castle_id)s,
-                %(castle)s,
-                %(territory)s,
-                %(history)s,
-                %(description)s,
-                %(source)s,
-                %(father_id)s,
-                %(mother_id)s,
-                %(adoptive_father_id)s,
-                %(adoptive_mother_id)s,
-                %(spouse_id)s,
-                %(lord_id)s,
-                %(sibling_order)s,
-                %(siblings)s,
-                %(memo1)s,
-                %(memo2)s,
-                %(memo3)s,
-                %(memo4)s,
-                %(memo5)s,
-                %(memo6)s,
-                %(memo7)s,
-                %(memo8)s,
-                %(memo9)s,
-                %(memo10)s
-            )
-            ON CONFLICT (id)
-            DO UPDATE SET
-                name=EXCLUDED.name
-        """, {
-            **person,
-            "source": json.dumps(
-                person.get("source", [])
-            )
-        })
+        # すべての人物を先に登録・更新する
+        # 親子関係などの参照先が存在するようにする
+        for person in data:
 
-        cur.execute("""
-            DELETE FROM person_aliases
-            WHERE person_id=%s
-        """, (person["id"],))
+            if not isinstance(person, dict):
+                raise ValueError(
+                    "人物データの形式が不正です"
+                )
 
-        aliases = person.get("aliases", [])
+            if not person.get("id"):
+                raise ValueError(
+                    "人物IDがありません"
+                )
 
-        for a in aliases:
+            if not person.get("name"):
+                raise ValueError(
+                    "人物名がありません"
+                )
 
+            # 既存人物がいるか確認
             cur.execute("""
-                INSERT INTO person_aliases
-                (
-                    person_id,
-                    alias_name,
-                    alias_type
-                 )
-                 VALUES (%s,%s,%s)
-             """, (
-                 person["id"],
-                 a.get("alias_name"),
-                 a.get("alias_type")
-            ))
+                SELECT *
+                FROM persons
+                WHERE id = %s
+            """, (person["id"],))
 
-    conn.commit()
-    conn.close()
+            existing = cur.fetchone()
 
-    return {
-        "status": "ok",
-        "count": len(data)
-    }
+            values = {}
+
+            for col in columns:
+
+                if col in person:
+                    values[col] = person[col]
+
+                elif existing:
+                    values[col] = existing[col]
+
+                else:
+                    values[col] = None
+
+            # sourceをJSON文字列に変換
+            source = values.get("source")
+
+            if source is None:
+                source = []
+
+            if isinstance(source, str):
+                try:
+                    source = json.loads(source)
+                except json.JSONDecodeError:
+                    source = [
+                        s.strip()
+                        for s in source.split(",")
+                        if s.strip()
+                    ]
+
+            values["source"] = json.dumps(
+                source,
+                ensure_ascii=False
+            )
+
+            values["id"] = person["id"]
+
+            # INSERT文を生成
+            column_names = ["id"] + columns
+
+            insert_columns = ", ".join(
+                column_names
+            )
+
+            placeholders = ", ".join(
+                f"%({col})s"
+                for col in column_names
+            )
+
+            # 既存人物の全項目を更新
+            update_columns = [
+                f"{col} = EXCLUDED.{col}"
+                for col in columns
+            ]
+
+            update_sql = ", ".join(
+                update_columns
+            )
+
+            sql = f"""
+                INSERT INTO persons (
+                    {insert_columns}
+                )
+                VALUES (
+                    {placeholders}
+                )
+                ON CONFLICT (id)
+                DO UPDATE SET
+                    {update_sql}
+            """
+
+            cur.execute(sql, values)
+
+        # 別名と複数養父を復元
+        for person in data:
+
+            person_id = person["id"]
+
+            # -------------------------
+            # 別名復元
+            # -------------------------
+            if "aliases" in person:
+
+                cur.execute("""
+                    DELETE FROM person_aliases
+                    WHERE person_id = %s
+                """, (person_id,))
+
+                for alias in person["aliases"] or []:
+
+                    cur.execute("""
+                        INSERT INTO person_aliases
+                        (
+                            person_id,
+                            alias_name,
+                            alias_type
+                        )
+                        VALUES (%s, %s, %s)
+                    """, (
+                        person_id,
+                        alias.get("alias_name"),
+                        alias.get("alias_type")
+                    ))
+
+            # -------------------------
+            # 複数養父復元
+            # -------------------------
+            if "adoptive_fathers" in person:
+
+                cur.execute("""
+                    DELETE FROM person_adoptive_parents
+                    WHERE person_id = %s
+                      AND parent_type = '養父'
+                """, (person_id,))
+
+                father_ids = (
+                    person.get("adoptive_fathers")
+                    or []
+                )
+
+                for father_id in set(father_ids):
+
+                    if father_id is None:
+                        continue
+
+                    cur.execute("""
+                        INSERT INTO person_adoptive_parents
+                        (
+                            person_id,
+                            parent_id,
+                            parent_type
+                        )
+                        VALUES (%s, %s, '養父')
+                        ON CONFLICT (
+                            person_id,
+                            parent_id,
+                            parent_type
+                        )
+                        DO NOTHING
+                    """, (
+                        person_id,
+                        father_id
+                    ))
+
+        # IDの自動採番を調整
+        cur.execute("""
+            SELECT setval(
+                pg_get_serial_sequence(
+                    'persons',
+                    'id'
+                ),
+                COALESCE(
+                    (SELECT MAX(id) FROM persons),
+                    1
+                ),
+                EXISTS (
+                    SELECT 1 FROM persons
+                )
+            )
+        """)
+
+        conn.commit()
+
+        return {
+            "status": "ok",
+            "count": len(data)
+        }
+
+    except Exception as e:
+
+        conn.rollback()
+
+        print("JSON IMPORT ERROR:", e)
+
+        raise HTTPException(
+            status_code=500,
+            detail="JSON復元に失敗しました"
+        )
+
+    finally:
+        conn.close()
 
 # -----------------------------
 # 別名取得
