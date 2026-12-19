@@ -938,8 +938,12 @@ function clearForm() {
   document.getElementById("memo8").value = "";
   document.getElementById("memo9").value = "";
   document.getElementById("memo10").value = "";
-  aliasData = [];
 
+  // ★複数養父の一覧を初期化
+  adoptiveFathers = [];
+  renderAdoptiveFathers();
+  
+  aliasData = [];
   renderAliasList();
 
   document.getElementById("alias_name").value = "";
