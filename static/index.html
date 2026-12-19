@@ -581,18 +581,30 @@ label {
   </div>
 
   <!-- 養父 -->
-  <div class="autocomplete-container">
-    <label for="adoptive_father_name">養父</label>
+ <div class="autocomplete-container">
 
-    <input
-      id="adoptive_father_name"
-      autocomplete="off">
+  <label for="adoptive_father_name">
+    養父
+  </label>
 
-    <div
-      id="adoptive_father_suggest"
-      class="autocomplete-box">
-    </div>
+  <input
+    id="adoptive_father_name"
+    autocomplete="off">
+
+  <div
+    id="adoptive_father_suggest"
+    class="autocomplete-box">
   </div>
+
+  <button
+    type="button"
+    onclick="addAdoptiveFather()">
+    養父追加
+  </button>
+
+  <div id="adoptiveFatherList"></div>
+
+</div>
 
   <!-- 養母 -->
   <div class="autocomplete-container">
