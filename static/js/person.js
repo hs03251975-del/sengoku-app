@@ -986,6 +986,72 @@ async function importJson() {
   searchPersons();
 }
 
+// 養父を複数管理する配列
+let adoptiveFathers = [];
+
+// 養父追加
+function addAdoptiveFather() {
+
+  const input =
+    document.getElementById("adoptive_father_name");
+
+  const name = input.value.trim();
+
+  if (!name) return;
+
+  const person = allPersonsCache.find(
+    p => p.name === name
+  );
+
+  if (!person) {
+    alert("登録済み人物から選択してください");
+    return;
+  }
+
+  if (adoptiveFathers.some(
+    p => p.id === person.id
+  )) {
+    alert("すでに追加されています");
+    return;
+  }
+
+  adoptiveFathers.push({
+    id: person.id,
+    name: person.name
+  });
+
+  renderAdoptiveFathers();
+
+  input.value = "";
+}
+
+// 養父一覧表示
+function renderAdoptiveFathers() {
+
+  const box =
+    document.getElementById("adoptiveFatherList");
+
+  box.innerHTML = "";
+
+  adoptiveFathers.forEach((p, index) => {
+
+    const row = document.createElement("div");
+    row.textContent = p.name + " ";
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "削除";
+
+    button.addEventListener("click", () => {
+      adoptiveFathers.splice(index, 1);
+      renderAdoptiveFathers();
+    });
+
+    row.appendChild(button);
+    box.appendChild(row);
+  });
+}
+
 
 function addAlias() {
 
