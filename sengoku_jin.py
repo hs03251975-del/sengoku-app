@@ -601,8 +601,27 @@ def export_json():
         """, (item["id"],))
 
         item["aliases"] = cur2.fetchall()
-
         cur2.close()
+
+        # 複数養父を取得
+        cur3 = conn.cursor(
+            cursor_factory=psycopg2.extras.RealDictCursor
+        )
+
+        cur3.execute("""
+            SELECT parent_id
+            FROM person_adoptive_parents
+            WHERE person_id = %s
+              AND parent_type = '養父'
+            ORDER BY id
+        """, (item["id"],))
+
+        item["adoptive_fathers"] = [
+            row["parent_id"]
+            for row in cur3.fetchall()
+        ]
+
+        cur3.close()
 
         data.append(item)
 
